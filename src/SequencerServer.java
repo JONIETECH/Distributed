@@ -8,15 +8,21 @@ import java.rmi.registry.Registry;
 public class SequencerServer {
     public static void main(String[] args) {
         int registryPort = 1099;  // Default RMI registry port
+        String multicastIp = null;
         
         // Parse command line arguments
         if (args.length > 0) {
             registryPort = Integer.parseInt(args[0]);
         }
+        if (args.length > 1) {
+            multicastIp = args[1];
+        }
         
         try {
             // Create and export the sequencer
-            SequencerImpl sequencer = new SequencerImpl();
+            SequencerImpl sequencer = (multicastIp == null)
+                ? new SequencerImpl()
+                : new SequencerImpl(multicastIp);
             
             // Create RMI registry on the specified port
             Registry registry;
@@ -36,6 +42,9 @@ public class SequencerServer {
             System.out.println("======================================");
             System.out.println("Sequencer is ready to accept connections");
             System.out.println("Registry URL: rmi://localhost:" + registryPort + "/Sequencer");
+            if (multicastIp != null) {
+                System.out.println("Configured multicast IP: " + multicastIp);
+            }
             System.out.println("======================================");
             
             // Keep the server running

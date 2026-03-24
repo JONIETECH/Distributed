@@ -2,7 +2,6 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
 import java.net.MulticastSocket;
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -154,6 +153,10 @@ public class Group {
                     System.arraycopy(packet.getData(), 0, data, 0, packet.getLength());
                     
                     SequencedMessage message = SequencedMessage.unmarshal(data);
+
+                    if (!groupName.equals(message.getGroupName())) {
+                        continue;
+                    }
                     
                     // Check for gaps in sequence numbers (message loss)
                     if (message.getSequenceNumber() > lastReceivedSequence + 1) {
@@ -203,6 +206,10 @@ public class Group {
                     
                     for (byte[] msgData : historyData) {
                         SequencedMessage msg = SequencedMessage.unmarshal(msgData);
+
+                        if (!groupName.equals(msg.getGroupName())) {
+                            continue;
+                        }
                         
                         if (!recoveredSequences.contains(msg.getSequenceNumber())) {
                             recoveredSequences.add(msg.getSequenceNumber());

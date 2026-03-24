@@ -27,18 +27,20 @@ public class SequencerImpl extends UnicastRemoteObject implements Sequencer {
     
     /**
      * Constructor initializes the sequencer with a dynamic multicast address.
-     * Format: 234.day.month.rand where rand is random 1-254
+     * Format: 234.day.month.rand where rand is random 1-254.
      */
     public SequencerImpl() throws RemoteException {
+        this(generateRandomMulticastAddress());
+    }
+
+    /**
+     * Constructor initializes the sequencer with a caller-provided multicast address.
+     */
+    public SequencerImpl(String multicastAddress) throws RemoteException {
         super();
-        
-        // Generate dynamic multicast address: 234.day.month.rand
-        Calendar cal = Calendar.getInstance();
-        int day = cal.get(Calendar.DAY_OF_MONTH);
-        int month = cal.get(Calendar.MONTH) + 1;  // Month is 0-indexed
-        int rand = 1 + new Random().nextInt(254);
-        
-        this.multicastAddress = String.format("234.%d.%d.%d", day, month, rand);
+
+        validateMulticastAddress(multicastAddress);
+        this.multicastAddress = multicastAddress;
         this.multicastPort = 12345;  // Fixed port for all groups
         try {
             this.multicastSender = new MulticastSocket();
@@ -57,6 +59,25 @@ public class SequencerImpl extends UnicastRemoteObject implements Sequencer {
         hbThread.start();
         
         System.out.println("Sequencer initialized with multicast address: " + multicastAddress);
+    }
+
+    private static String generateRandomMulticastAddress() {
+        Calendar cal = Calendar.getInstance();
+        int day = cal.get(Calendar.DAY_OF_MONTH);
+        int month = cal.get(Calendar.MONTH) + 1;
+        int rand = 1 + new Random().nextInt(254);
+        return String.format("234.%d.%d.%d", day, month, rand);
+    }
+
+    private static void validateMulticastAddress(String multicastAddress) throws RemoteException {
+        try {
+            InetAddress addr = InetAddress.getByName(multicastAddress);
+            if (!addr.isMulticastAddress()) {
+                throw new RemoteException("Provided address is not multicast: " + multicastAddress);
+            }
+        } catch (IOException e) {
+            throw new RemoteException("Invalid multicast address: " + multicastAddress, e);
+        }
     }
     
     @Override
