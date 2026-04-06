@@ -252,6 +252,4 @@ src/
 ```
 
 ---
-Assignment Due: 4 weeks from March 10, 2026
-Implementation Date: March 24, 2026
 
